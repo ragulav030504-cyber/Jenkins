@@ -56,6 +56,27 @@ pipeline {
                     }
                 }
 
+                stage('Java Examination 🎓') {
+                    steps {
+                        dir('java-project') {
+                            echo 'Starting Java examination...'
+                            
+                            sh '''
+                                echo "Checking Maven..."
+                                mvn -version
+
+                                echo "Compiling Java code..."
+                                mvn clean compile
+
+                                echo "Running JUnit tests..."
+                                mvn test
+
+                                echo "Congratulations! You passed!"
+                            '''
+                        }
+                    }
+                }
+
                 stage('Python Interrogation 🐍') {
                     steps {
                         sh '''
