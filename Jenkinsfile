@@ -1,3 +1,4 @@
+```groovy
 pipeline {
     agent any
 
@@ -5,121 +6,172 @@ pipeline {
         jdk 'JDK8'
     }
 
+    environment {
+        DEVELOPER = 'Rahul'
+        COFFEE = 'LOW'
+        BUGS = 'UNKNOWN'
+        COMPANY = 'Dream Company'
+    }
+
     options {
-        timeout(time: 10, unit: 'MINUTES')
         timestamps()
+        timeout(time: 15, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
     }
 
     stages {
 
-        stage('Welcome to Hell 😈') {
+        stage('Welcome to Developer Hell 😈') {
             steps {
-                echo '======================================'
-                echo ' Welcome Developer!'
-                echo ' Your code is innocent until it fails.'
-                echo '======================================'
-                sleep 2
+                echo """
+                =====================================
+                  WELCOME TO ${COMPANY}
+                  Developer: ${DEVELOPER}
+                  Coffee Level: ${COFFEE}
+                  Bug Status: ${BUGS}
+                =====================================
+                """
             }
         }
 
-        stage('Checking Java ☕') {
-            steps {
-                sh '''
-                    echo "Checking whether Java is alive..."
-                    java -version
-                    echo "Java is alive! Developer is still suspicious."
-                '''
+        stage('Parallel Investigation 🔍') {
+            parallel {
+
+                stage('Java Police ☕') {
+                    steps {
+                        sh '''
+                            echo "Java is under investigation..."
+                            java -version
+                            echo "Java is innocent... for now."
+                        '''
+                    }
+                }
+
+                stage('Maven Shopping 🛒') {
+                    steps {
+                        sh '''
+                            echo "Maven is buying dependencies..."
+                            mvn -version
+                            echo "Your disk space has filed a complaint."
+                        '''
+                    }
+                }
+
+                stage('Python Interrogation 🐍') {
+                    steps {
+                        sh '''
+                            echo "Python is questioning Java..."
+                            python3 --version
+                            echo "Python: Why do you need so many classes?"
+                        '''
+                    }
+                }
+
+                stage('Linux Detective 🕵️') {
+                    steps {
+                        sh '''
+                            echo "Investigating developer environment..."
+                            whoami
+                            pwd
+                            df -h
+                            free -h
+                            echo "Linux knows all your secrets."
+                        '''
+                    }
+                }
             }
         }
 
-        stage('Maven Shopping 🛒') {
+        stage('Developer Performance Review 📊') {
             steps {
-                sh '''
-                    echo "Maven is shopping for dependencies..."
-                    echo "Downloading things you did not know existed..."
-                    mvn -version
-                    echo "Shopping completed! Your disk space is crying."
-                '''
+                script {
+                    echo "Developer: ${DEVELOPER}"
+                    echo "Productivity: 99%"
+                    echo "Actual work: 1%"
+                    echo "Stack Overflow tabs: 47"
+                    echo "Coffee dependency: CRITICAL"
+                }
             }
         }
 
-        stage('Python Police 🐍') {
+        stage('Bug Hunting 🐛') {
             steps {
-                sh '''
-                    echo "Python is reviewing Java code..."
-                    echo "Python: Why are you making everything complicated?"
-                    python3 test.py
-                    echo "Python approved! Java is still under investigation."
-                '''
+                script {
+                    catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                        echo "Searching for bugs..."
+                        echo "Bug found!"
+                        echo "Bug says: I live here now."
+                        sh 'exit 1'
+                    }
+
+                    echo "Bug hunting finished!"
+                    echo "Developer has decided to call it a feature."
+                }
             }
         }
 
-        stage('Code Review by ChatGPT 🤖') {
+        stage('Python Execution 🐍') {
             steps {
-                echo 'Reviewing your code...'
-                echo 'AI says: Looks good!'
-                echo 'AI says: Actually, there are 47 bugs.'
-                echo 'AI says: Never mind, let us blame the requirements.'
-                sleep 2
+                timeout(time: 1, unit: 'MINUTES') {
+                    retry(2) {
+                        sh '''
+                            echo "Running Python..."
+                            python3 test.py
+                            echo "Python execution completed!"
+                        '''
+                    }
+                }
             }
         }
 
-        stage('Developer Mental Health Check 🧠') {
+        stage('Manager Approval 👨‍💼') {
             steps {
-                echo 'Checking developer mental health...'
-                echo 'Error count: Unknown'
-                echo 'Coffee level: Critical'
-                echo 'Salary status: Still processing...'
-                sleep 2
+                echo "Manager: Is the project finished?"
+                echo "Developer: Yes!"
+                echo "Manager: Can you change the entire architecture?"
+                echo "Developer: Initiating internal shutdown..."
             }
         }
 
-        stage('Production Deployment 🚀') {
+        stage('Final Boss 👹') {
             steps {
-                echo 'Deploying to production...'
-                echo 'Please do not touch anything!'
-                echo 'Developer has entered panic mode.'
-                sleep 2
+                echo "Compiling developer confidence..."
+                echo "Checking production readiness..."
+                echo "Checking whether developer is still awake..."
+                sleep 3
+                echo "Developer is alive!"
             }
         }
 
-        stage('Final Boss: Manager Approval 👨‍💼') {
+        stage('Mission Accomplished 🚀') {
             steps {
-                echo 'Manager: Is it completed?'
-                echo 'Developer: Yes!'
-                echo 'Manager: Can you add one small feature?'
-                echo 'Developer: Build failed internally.'
-                sleep 2
-            }
-        }
-
-        stage('The End 🎬') {
-            steps {
-                echo '======================================'
-                echo ' BUILD SUCCESSFUL!'
-                echo ' Bugs have successfully changed location.'
-                echo ' Developer needs a vacation.'
-                echo '======================================'
+                echo "BUILD SUCCESSFUL!"
+                echo "Your bugs have been promoted to production."
+                echo "Congratulations, Developer!"
             }
         }
     }
 
     post {
         success {
-            echo '🎉 SUCCESS: You are a genius!'
-            echo 'But please do not push directly to main.'
+            echo "🎉 SUCCESS: Developer is celebrating!"
+        }
+
+        unstable {
+            echo "⚠️ UNSTABLE: Bugs are negotiating with management."
         }
 
         failure {
-            echo '💀 FAILURE: It is not a bug, it is a feature!'
-            echo 'Developer is now updating their resume.'
+            echo "💀 FAILURE: Developer is updating LinkedIn."
         }
 
         always {
-            echo '======================================'
-            echo ' Jenkins pipeline finished.'
-            echo ' Thank you for wasting your CPU with us.'
-            echo '======================================'
+            echo "======================================"
+            echo "Pipeline finished!"
+            echo "Build Number: ${BUILD_NUMBER}"
+            echo "Build Status: ${currentBuild.currentResult}"
+            echo "======================================"
         }
     }
 }
+```
