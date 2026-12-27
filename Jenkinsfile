@@ -149,6 +149,23 @@ pipeline {
                 echo "Congratulations, Developer!"
             }
         }
+        stage('Developer Roast 🔥') {
+            steps {
+                script {
+                    def jokes = [
+                        "Your code works? Even miracles happen!",
+                        "Stack Overflow is your real senior developer.",
+                        "Your bugs have better job security than you.",
+                        "Code quality: Manager says excellent, compiler says NO!",
+                        "You fixed one bug and created three new features."
+                    ]
+
+                    def randomJoke = jokes[new Random().nextInt(jokes.size())]
+
+                    echo "🔥 DEVELOPER ROAST: ${randomJoke}"
+                }
+            }
+        }
     }
 
     post {
