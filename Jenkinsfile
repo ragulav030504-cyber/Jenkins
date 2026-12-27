@@ -212,26 +212,4 @@ pipeline {
             echo "Thanks for wasting CPU cycles with Jenkins!"
         }
     }
-
-    post {
-        success {
-            echo "🎉 SUCCESS: Developer is celebrating!"
-        }
-
-        unstable {
-            echo "⚠️ UNSTABLE: Bugs are negotiating with management."
-        }
-
-        failure {
-            echo "💀 FAILURE: Developer is updating LinkedIn."
-        }
-
-        always {
-            echo "======================================"
-            echo "Pipeline finished!"
-            echo "Build Number: ${BUILD_NUMBER}"
-            echo "Build Status: ${currentBuild.currentResult}"
-            echo "======================================"
-        }
-    }
 }
