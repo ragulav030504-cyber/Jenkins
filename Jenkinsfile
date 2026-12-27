@@ -166,6 +166,51 @@ pipeline {
                 }
             }
         }
+        stage('Java Build - Developer Under Pressure 💀') {
+            steps {
+                sh '''
+                    echo "Developer is praying..."
+                    echo "Maven is checking your code quality..."
+                    mvn clean package
+                    echo "BUILD COMPLETED! You are not fired today."
+                '''
+            }
+        }
+    }
+    post {
+        success {
+            script {
+                def jokes = [
+                    "🔥 You are a genius today!",
+                    "🚀 Your code works. NASA is calling!",
+                    "😂 Even your bugs are taking a holiday!",
+                    "☕ Build successful. Time for coffee!",
+                    "👑 Developer of the year!"
+                ]
+
+                echo jokes[new Random().nextInt(jokes.size())]
+            }
+        }
+
+        failure {
+            script {
+                def jokes = [
+                    "💀 Your code failed. Update your resume!",
+                    "😂 The compiler is smarter than you!",
+                    "🐛 Your bugs have defeated Jenkins!",
+                    "😭 Manager: Why is the build red?",
+                    "🔥 Production is safe. Your build never reached it!"
+                ]
+
+                echo jokes[new Random().nextInt(jokes.size())]
+            }
+        }
+
+        always {
+            echo "Build Number: ${BUILD_NUMBER}"
+            echo "Final Status: ${currentBuild.currentResult}"
+            echo "Thanks for wasting CPU cycles with Jenkins!"
+        }
     }
 
     post {
