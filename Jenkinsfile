@@ -56,27 +56,6 @@ pipeline {
                     }
                 }
 
-                stage('Java Examination 🎓') {
-                    steps {
-                        dir('java-project') {
-                            echo 'Starting Java examination...'
-                            
-                            sh '''
-                                echo "Checking Maven..."
-                                mvn -version
-
-                                echo "Compiling Java code..."
-                                mvn clean compile
-
-                                echo "Running JUnit tests..."
-                                mvn test
-
-                                echo "Congratulations! You passed!"
-                            '''
-                        }
-                    }
-                }
-
                 stage('Python Interrogation 🐍') {
                     steps {
                         sh '''
@@ -102,6 +81,18 @@ pipeline {
             }
         }
 
+        stage('Java Examination 🎓') {
+            steps {
+                dir('java-project') {
+                    sh '''
+                        echo "Starting Java examination..."
+                        mvn clean verify
+                        echo "Congratulations! You passed!"
+                    '''
+                }
+            }
+        }
+
         stage('Developer Performance Review 📊') {
             steps {
                 script {
@@ -116,17 +107,15 @@ pipeline {
 
         stage('Bug Hunting 🐛') {
             steps {
-                script {
-                    catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                        echo "Searching for bugs..."
-                        echo "Bug found!"
-                        echo "Bug says: I live here now."
-                        sh 'exit 1'
-                    }
-
-                    echo "Bug hunting finished!"
-                    echo "Developer has decided to call it a feature."
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    echo "Searching for bugs..."
+                    echo "Bug found!"
+                    echo "Bug says: I live here now."
+                    sh 'exit 1'
                 }
+
+                echo "Bug hunting finished!"
+                echo "Developer has decided to call it a feature."
             }
         }
 
@@ -140,6 +129,24 @@ pipeline {
                             echo "Python execution completed!"
                         '''
                     }
+                }
+            }
+        }
+
+        stage('Developer Roast 🔥') {
+            steps {
+                script {
+                    def jokes = [
+                        "Your code works? Even miracles happen!",
+                        "Stack Overflow is your real senior developer.",
+                        "Your bugs have better job security than you.",
+                        "Code quality: Manager says excellent, compiler says NO!",
+                        "You fixed one bug and created three new features."
+                    ]
+
+                    def randomJoke = jokes[new Random().nextInt(jokes.size())]
+
+                    echo "🔥 DEVELOPER ROAST: ${randomJoke}"
                 }
             }
         }
@@ -170,35 +177,10 @@ pipeline {
                 echo "Congratulations, Developer!"
             }
         }
-        stage('Developer Roast 🔥') {
-            steps {
-                script {
-                    def jokes = [
-                        "Your code works? Even miracles happen!",
-                        "Stack Overflow is your real senior developer.",
-                        "Your bugs have better job security than you.",
-                        "Code quality: Manager says excellent, compiler says NO!",
-                        "You fixed one bug and created three new features."
-                    ]
-
-                    def randomJoke = jokes[new Random().nextInt(jokes.size())]
-
-                    echo "🔥 DEVELOPER ROAST: ${randomJoke}"
-                }
-            }
-        }
-        stage('Java Build - Developer Under Pressure 💀') {
-            steps {
-                sh '''
-                    echo "Developer is praying..."
-                    echo "Maven is checking your code quality..."
-                    mvn clean package
-                    echo "BUILD COMPLETED! You are not fired today."
-                '''
-            }
-        }
     }
+
     post {
+
         success {
             script {
                 def jokes = [
@@ -228,9 +210,16 @@ pipeline {
         }
 
         always {
+            junit(
+                testResults: 'java-project/target/surefire-reports/*.xml',
+                allowEmptyResults: true
+            )
+
+            echo "======================================"
             echo "Build Number: ${BUILD_NUMBER}"
             echo "Final Status: ${currentBuild.currentResult}"
             echo "Thanks for wasting CPU cycles with Jenkins!"
+            echo "======================================"
         }
     }
 }
